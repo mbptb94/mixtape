@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape — Votre Apple Music sur cassette</title>
+<meta name="description" content="Mixtape transforme votre Apple Music en cassette : bobines qui tournent, thèmes rétro et une météo qui suit votre humeur.">
+<meta property="og:title" content="Mixtape — Votre Apple Music sur cassette">
+<meta property="og:description" content="Bobines qui tournent, thèmes rétro et une météo qui suit votre humeur.">
+<meta property="og:image" content="img/01-noel-neige.jpg">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --bg: #12261f; --ink: #f5ebd9; --muted: #b9b3a3; --accent: #f2c46d;
+    --shell: #b33a3a; --shell2: #8e2c2c; --card: rgba(255,255,255,.06); --line: rgba(255,255,255,.12);
+    --paper: #f3eddf; --paper-ink: #292d29;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; transition: background .8s, color .8s; overflow-x: hidden; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; }
+  .serif { font-family: Georgia, "Times New Roman", serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+  /* Weather canvas sits behind the hero */
+  #sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 0; }
+
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+  .brand img { width: 40px; height: 40px; border-radius: 10px; }
+  .brand b { font: 900 30px/1 Georgia, serif; letter-spacing: -1.5px; }
+  .top nav { display: flex; gap: 20px; font-size: 15px; }
+  .top nav a { color: var(--muted); text-decoration: none; }
+  .top nav a:hover { color: var(--ink); }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; min-height: 100vh; }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding: 40px 0 90px; }
+  .kicker { color: var(--accent); font-size: 12px; margin: 0 0 18px; }
+  h1 { font: 700 clamp(40px, 6vw, 68px)/1.04 Georgia, serif; letter-spacing: -1.5px; margin: 0 0 22px; }
+  h1 em { font-style: normal; color: var(--accent); transition: color .8s; }
+  .lede { font-size: 19px; color: var(--muted); max-width: 30em; margin: 0 0 30px; }
+  .cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 16px; font-weight: 700; text-decoration: none; font-size: 16px; }
+  .btn.primary { background: var(--accent); color: #1b1b1b; transition: background .8s; }
+  .btn.ghost { border: 1px solid var(--line); color: var(--ink); }
+  .btn small { display: block; font-weight: 500; font-size: 12px; opacity: .75; line-height: 1.1; }
+
+  /* Cassette deck */
+  .deck { background: var(--card); border: 1px solid var(--line); border-radius: 30px; padding: 22px 22px 18px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .deck-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+  .deck-head .src { color: var(--accent); display: flex; align-items: center; gap: 8px; }
+  .deck-head .src::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .tape { position: relative; aspect-ratio: 1.6; border-radius: 22px; padding: 6% 7%; background: linear-gradient(180deg, var(--shell), var(--shell2)); box-shadow: 0 30px 60px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.18); transition: background .8s; }
+  .tape .screw { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: rgba(0,0,0,.35); }
+  .tape .s1 { left: 3%; top: 5%; } .tape .s2 { right: 3%; top: 5%; } .tape .s3 { left: 3%; bottom: 6%; } .tape .s4 { right: 3%; bottom: 6%; }
+  .tape .side { position: absolute; left: 9%; top: 5%; font: 900 26px/1 Georgia, serif; color: rgba(255,255,255,.7); }
+  .tape .tag { position: absolute; right: 9%; top: 6%; font-size: 13px; color: rgba(255,255,255,.75); }
+  .label { margin-top: 9%; background: #171a1b; border-radius: 10px; text-align: center; padding: 3.5% 4%; color: #f5ebd9; }
+  .label .t { font: 700 clamp(16px, 2.4vw, 24px)/1.2 ui-monospace, Menlo, monospace; }
+  .label .a { font-size: 14px; color: #cfc6b4; }
+  .window { margin-top: 5%; height: 30%; background: #1f2224; border-radius: 999px; display: flex; align-items: center; justify-content: space-between; padding: 0 3%; }
+  .reel { height: 88%; aspect-ratio: 1; border-radius: 50%; background: #6b5440; display: grid; place-items: center; }
+  .reel svg { width: 72%; height: 72%; animation: spin 2.4s linear infinite; animation-play-state: paused; }
+  .playing .reel svg { animation-play-state: running; }
+  .reel.right svg { animation-duration: 1.8s; }
+  .window .mid { width: 22%; height: 40%; border-radius: 6px; background: rgba(255,255,255,.07); }
+  .stripe { display: flex; gap: 2%; margin-top: 4%; } .stripe i { flex: 1; height: 8px; border-radius: 2px; background: var(--accent); opacity: .85; transition: background .8s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .controls { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; }
+  .meter { display: flex; align-items: flex-end; gap: 3px; height: 34px; flex: 1; }
+  .meter i { width: 4px; background: var(--muted); border-radius: 1px; height: 20%; transition: height .12s; }
+  .play { width: 64px; height: 52px; border-radius: 16px; border: 0; background: var(--accent); color: #1b1b1b; display: grid; place-items: center; cursor: pointer; transition: background .8s, transform .1s; }
+  .play:active { transform: scale(.95); }
+  .play svg { width: 22px; height: 22px; }
+
+  .moods { margin-top: 22px; }
+  .moods p { margin: 0 0 10px; font-size: 11px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 9px 15px; font: 600 15px/1 -apple-system, BlinkMacSystemFont, sans-serif; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1b1b1b; }
+  .intensity { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .intensity input { flex: 1; accent-color: var(--accent); }
+
+  /* Sections */
+  section.band { padding: 110px 0; position: relative; }
+  section.paper { background: var(--paper); color: var(--paper-ink); }
+  section.paper .muted { color: #6b6b63; }
+  section.night { background: #171a1b; color: #f5ebd9; --ink: #f5ebd9; --muted: #a9a294; --accent: #dcc477; --card: rgba(255,255,255,.06); --line: rgba(255,255,255,.12); }
+  section.paper .kicker { color: #b8462d; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  h2 { font: 700 clamp(32px, 4.4vw, 50px)/1.08 Georgia, serif; letter-spacing: -1px; margin: 0 0 18px; }
+  .muted { color: var(--muted); }
+  .feats { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 18px; }
+  .feats li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+  .feats .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(184,70,45,.12); color: #b8462d; }
+  .feats .ic svg { width: 22px; height: 22px; }
+  .feats b { display: block; font-size: 17px; }
+  .feats span { font-size: 15px; color: #6b6b63; }
+  .phone { width: 100%; max-width: 330px; border-radius: 44px; border: 10px solid #111; box-shadow: 0 40px 80px rgba(0,0,0,.35); display: block; background: #111; }
+  .phones { display: flex; justify-content: center; gap: 22px; }
+  .phones .phone:nth-child(2) { margin-top: 70px; }
+  .note { margin-top: 26px; font-size: 14px; color: #6b6b63; }
+
+  .weather-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; }
+  .wcard { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+  .wcard .e { font-size: 26px; }
+  .wcard b { display: block; margin-top: 6px; }
+  .wcard span { font-size: 14px; color: var(--muted); }
+  .wcard.wide { grid-column: span 3; display: flex; gap: 16px; align-items: center; }
+
+  .themes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .theme { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px 8px 8px; border-radius: 999px; background: #fff; border: 1px solid #e3dccb; font-size: 14px; font-weight: 600; }
+  .theme i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--a); background: var(--b); }
+
+  footer { padding: 60px 0 70px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  footer .row { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  footer nav { display: flex; gap: 18px; }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s, transform .7s; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 880px) {
+    .hero-grid, .split { grid-template-columns: 1fr; gap: 40px; }
+    .hero { min-height: 0; }
+    .top nav { display: none; }
+    .split .media { order: -1; }
+    .phones .phone { max-width: 46%; border-width: 6px; border-radius: 28px; }
+    .phones .phone:nth-child(2) { margin-top: 40px; }
+    .weather-grid { grid-template-columns: repeat(2, 1fr); }
+    .wcard.wide { grid-column: span 2; }
+    section.band { padding: 80px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reel svg { animation: none; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body class="mood-neige">
+
+<section class="hero" id="haut">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="#haut"><img src="img/icon.png" alt=""><b>mixtape</b></a>
+      <nav><a href="#apple-music">Apple Music</a><a href="#meteo">Météo</a><a href="#themes">Thèmes</a><a href="https://mbptb94.github.io/mixtape-legal/#assistance">Assistance</a></nav>
+    </header>
+
+    <div class="hero-grid">
+      <div>
+        <p class="kicker mono">La musique est plus belle sur cassette</p>
+        <h1>Votre Apple Music, sur une cassette qui suit <em>votre humeur</em>.</h1>
+        <p class="lede">Mixtape fait tourner vos morceaux dans un vrai lecteur rétro : bobines qui défilent, vumètre qui danse, étiquette écrite pour chaque titre. Et dehors, la neige tombe… ou la pluie, l’orage, le soleil. C’est vous qui choisissez.</p>
+        <div class="cta">
+          <span class="btn primary"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v6h-2V7Zm0 8h2v2h-2v-2Z"/></svg><span>Bientôt sur l’App Store<small>Gratuit · iPhone et iPad</small></span></span>
+          <a class="btn ghost" href="#apple-music">Découvrir ↓</a>
+        </div>
+      </div>
+
+      <div class="deck" id="deck">
+        <div class="deck-head mono"><span class="src">Apple Music</span><span>Face A · Stéréo</span></div>
+        <div class="tape" id="tape">
+          <i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
+          <span class="side">A</span><span class="tag mono" id="tag">Neige / 90</span>
+          <div class="label"><div class="t" id="song">Cassette d’hiver</div><div class="a" id="artist">Lune Rousse</div></div>
+          <div class="window">
+            <div class="reel left"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#f5ebd9" d="M20 2l3.4 6.3 6.9-2-1 7.1 6.7 2.6-5 5.1 4.2 5.8-7.1.9.1 7.2-6.6-3.2L17 38.5l-2.6-6.7-7 1.6 1.2-7.1L2.8 23l4.9-5.2L4.4 11.7l7.1-.8.5-7.2 6.4 3.4z"/><circle cx="20" cy="20" r="6" fill="#6b5440"/><circle cx="20" cy="20" r="3.4" fill="#e3b04b"/></svg></div>
+            <div class="mid"></div>
+            <div class="reel right"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#f5ebd9" d="M20 2l3.4 6.3 6.9-2-1 7.1 6.7 2.6-5 5.1 4.2 5.8-7.1.9.1 7.2-6.6-3.2L17 38.5l-2.6-6.7-7 1.6 1.2-7.1L2.8 23l4.9-5.2L4.4 11.7l7.1-.8.5-7.2 6.4 3.4z"/><circle cx="20" cy="20" r="6" fill="#6b5440"/><circle cx="20" cy="20" r="3.4" fill="#e3b04b"/></svg></div>
+          </div>
+          <div class="stripe"><i></i><i></i><i></i></div>
+        </div>
+        <div class="controls">
+          <div class="meter" id="meter" aria-hidden="true"></div>
+          <button class="play" id="play" aria-label="Lecture"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIcon" d="M7 4.5v15l13-7.5z"/></svg></button>
+        </div>
+        <div class="moods">
+          <p class="mono">Essayez une ambiance</p>
+          <div class="chips" id="chips">
+            <button class="chip" data-mood="neige" aria-pressed="true">❄︎ Neige</button>
+            <button class="chip" data-mood="pluie" aria-pressed="false">☂︎ Pluie</button>
+            <button class="chip" data-mood="orage" aria-pressed="false">ϟ Orage</button>
+            <button class="chip" data-mood="brouillard" aria-pressed="false">≋ Brouillard</button>
+            <button class="chip" data-mood="soleil" aria-pressed="false">☀︎ Soleil</button>
+          </div>
+          <label class="intensity"><span class="mono">Intensité</span><input id="intensity" type="range" min="10" max="100" value="70"><span id="pct" class="mono">70 %</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="apple-music">
+  <div class="wrap split">
+    <div class="reveal">
+      <p class="kicker mono">Pensé pour Apple Music</p>
+      <h2>Toute votre bibliothèque, rembobinée.</h2>
+      <p class="muted">Connectez Apple Music en un geste : Mixtape lit vos playlists, vos albums et tout le catalogue, puis les joue sur cassette. Aucun compte à créer, aucun abonnement Mixtape.</p>
+      <ul class="feats">
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><div><b>Une seule recherche</b><span>Votre bibliothèque d’abord, puis tout le catalogue Apple Music.</span></div></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><div><b>Synchronisé avec l’app Musique… ou pas</b><span>Partagez la lecture et la file d’attente avec Musique, ou gardez un lecteur Mixtape indépendant. Un réglage suffit.</span></div></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 17a9 9 0 1 1 14 0"/><path d="M8.5 14.5a5 5 0 1 1 7 0"/><path d="M12 15l-4 6h8z" fill="currentColor"/></svg></span><div><b>AirPlay dans le lecteur</b><span>Envoyez la cassette vers vos enceintes sans quitter Mixtape.</span></div></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></svg></span><div><b>Des widgets qui jouent</b><span>Lecture, précédent, suivant depuis l’écran d’accueil. La cassette tourne pendant la musique.</span></div></li>
+      </ul>
+      <p class="note">Nécessite un abonnement Apple Music actif. Spotify Premium est aussi pris en charge.</p>
+    </div>
+    <div class="media phones reveal">
+      <img class="phone" src="img/05-bibliotheque.jpg" alt="La bibliothèque Apple Music dans Mixtape" loading="lazy">
+      <img class="phone" src="img/01-noel-neige.jpg" alt="Le lecteur cassette sous la neige" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section class="band night" id="meteo">
+  <div class="wrap split">
+    <div class="media phones reveal">
+      <img class="phone" src="img/03-meteo.jpg" alt="Le choix des ambiances météo" loading="lazy">
+    </div>
+    <div class="reveal">
+      <p class="kicker mono">La météo de votre écoute</p>
+      <h2>Le temps qu’il fait sur votre cassette.</h2>
+      <p class="muted">Une chanson ne s’écoute pas pareil sous la pluie ou au soleil. Choisissez l’ambiance qui tombe sur le lecteur, réglez son intensité, et laissez la musique faire le reste.</p>
+      <div class="weather-grid">
+        <div class="wcard"><div class="e">❄︎</div><b>Neige</b><span>Flocons lents, soirées d’hiver.</span></div>
+        <div class="wcard"><div class="e">☂︎</div><b>Pluie</b><span>Gouttes sur la vitre, mélancolie douce.</span></div>
+        <div class="wcard"><div class="e">ϟ</div><b>Orage</b><span>Éclairs et basses qui grondent.</span></div>
+        <div class="wcard"><div class="e">≋</div><b>Brouillard</b><span>Brume et ambient du petit matin.</span></div>
+        <div class="wcard"><div class="e">☁︎</div><b>Nuages</b><span>Un ciel calme pour se concentrer.</span></div>
+        <div class="wcard"><div class="e">☀︎</div><b>Soleil</b><span>Lumière chaude, tubes de l’été.</span></div>
+        <div class="wcard wide"><div class="e">➤</div><div><b>Météo de mon lieu</b><span>Mixtape suit le temps qu’il fait vraiment autour de vous. La position est arrondie à environ 1 km et n’est jamais conservée.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="themes">
+  <div class="wrap split">
+    <div class="reveal">
+      <p class="kicker mono">17 thèmes</p>
+      <h2>Une cassette pour chaque humeur.</h2>
+      <p class="muted">Le lecteur, les widgets et même l’icône changent ensemble. Associez un thème à une ambiance : Noël enchanté sous la neige, Miami Néon sous l’orage, Café lo-fi sous la pluie…</p>
+      <div class="themes">
+        <span class="theme"><i style="--a:#e3b04b;--b:#f3eddf"></i>Crème vintage</span>
+        <span class="theme"><i style="--a:#e8833a;--b:#3a2418"></i>Orange 70s</span>
+        <span class="theme"><i style="--a:#dcc477;--b:#171a1b"></i>Noir studio</span>
+        <span class="theme"><i style="--a:#ff4fd8;--b:#140a2a"></i>Néon 1986</span>
+        <span class="theme"><i style="--a:#ff9f45;--b:#1f0e33"></i>Miami Néon</span>
+        <span class="theme"><i style="--a:#7a4e2d;--b:#eadbc8"></i>Café lo-fi</span>
+        <span class="theme"><i style="--a:#306230;--b:#c4cfa1"></i>Pixel 8-bit</span>
+        <span class="theme"><i style="--a:#7cf5c3;--b:#0a1c24"></i>Aurore boréale</span>
+        <span class="theme"><i style="--a:#c9a6ff;--b:#1d1530"></i>Grimoire enchanté</span>
+        <span class="theme"><i style="--a:#f2c46d;--b:#12261f"></i>Noël enchanté</span>
+        <span class="theme"><i style="--a:#b8462d;--b:#f3eddf"></i>et 7 autres</span>
+      </div>
+    </div>
+    <div class="media phones reveal">
+      <img class="phone" src="img/02-miami-neon.jpg" alt="Le thème Miami Néon" loading="lazy">
+      <img class="phone" src="img/04-themes.jpg" alt="La galerie des thèmes" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div><b class="serif" style="font-size:22px;color:var(--ink)">mixtape</b><br>Toutes les fonctions incluses. Un pourboire facultatif si l’app vous plaît.</div>
+      <nav><a href="https://mbptb94.github.io/mixtape-legal/">Confidentialité</a><a href="https://mbptb94.github.io/mixtape-legal/#assistance">Assistance</a><a href="mailto:tourtellier.yoann@gmail.com">Contact</a></nav>
+    </div>
+    <p style="margin-top:28px">© 2026 Yoann Tourtellier. Apple Music est une marque d’Apple Inc. Mixtape n’est affilié ni à Apple ni à Spotify.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const moods = {
+    neige:      { bg: '#12261f', accent: '#f2c46d', shell: ['#b33a3a', '#8e2c2c'], ink: '#f5ebd9', muted: '#b9b3a3', tag: 'Neige / 90',   song: 'Cassette d’hiver', artist: 'Lune Rousse' },
+    pluie:      { bg: '#111314', accent: '#d9c27a', shell: ['#4a4f55', '#33373b'], ink: '#f5ebd9', muted: '#a9a294', tag: 'Pluie / 90',   song: 'Gouttes sur la vitre', artist: 'Les Ondes Pastel' },
+    orage:      { bg: '#0d1020', accent: '#9fb4ff', shell: ['#e8467c', '#9c2f6a'], ink: '#eef0ff', muted: '#a3a8c8', tag: 'Ocean Drive / 90', song: 'Neon Harbor', artist: 'Midnight Memories' },
+    brouillard: { bg: '#2a2e31', accent: '#e7dcc6', shell: ['#7c8186', '#5d6166'], ink: '#f2ede4', muted: '#bdb8ae', tag: 'Brume / 90',   song: 'Petit matin', artist: 'Dimanche lo-fi' },
+    soleil:     { bg: '#f3eddf', accent: '#b8462d', shell: ['#e8833a', '#c9662a'], ink: '#292d29', muted: '#6b6b63', tag: 'Été / 90',     song: 'Summer of ’86', artist: 'Les Ondes Pastel' },
+  };
+  const root = document.documentElement.style;
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mood = 'neige', intensity = .7, playing = !reduce, particles = [];
+
+  // Level meter
+  const meter = $('meter');
+  for (let i = 0; i < 28; i++) meter.appendChild(document.createElement('i'));
+  const bars = [...meter.children];
+  setInterval(() => bars.forEach((b, i) => b.style.height = playing ? (12 + Math.abs(Math.sin(Date.now()/300 + i*.7)) * 60 + Math.random()*28) + '%' : '18%'), 120);
+
+  function setPlaying(on) {
+    playing = on;
+    $('tape').classList.toggle('playing', on);
+    $('deck').classList.toggle('playing', on);
+    $('playIcon').setAttribute('d', on ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4.5v15l13-7.5z');
+    $('play').setAttribute('aria-label', on ? 'Pause' : 'Lecture');
+  }
+  $('play').onclick = () => setPlaying(!playing);
+  setPlaying(playing);
+
+  function applyMood(name) {
+    mood = name; const m = moods[name];
+    root.setProperty('--bg', m.bg); root.setProperty('--accent', m.accent); root.setProperty('--ink', m.ink); root.setProperty('--muted', m.muted);
+    root.setProperty('--shell', m.shell[0]); root.setProperty('--shell2', m.shell[1]);
+    root.setProperty('--card', name === 'soleil' ? 'rgba(0,0,0,.04)' : 'rgba(255,255,255,.06)');
+    root.setProperty('--line', name === 'soleil' ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.12)');
+    $('tag').textContent = m.tag; $('song').textContent = m.song; $('artist').textContent = m.artist;
+    document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.mood === name));
+    seed();
+  }
+  $('chips').onclick = e => { const c = e.target.closest('.chip'); if (c) applyMood(c.dataset.mood); };
+  $('intensity').oninput = e => { intensity = e.target.value / 100; $('pct').textContent = e.target.value + ' %'; seed(); };
+
+  // Weather canvas
+  const cv = $('sky'), ctx = cv.getContext('2d'); let W, H, dpr;
+  function resize() { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); seed(); }
+  function seed() {
+    if (!W) return;
+    const area = W*H/12000, n = {neige: 2.2, pluie: 3.2, orage: 3.8, brouillard: .12, soleil: .5}[mood];
+    particles = Array.from({length: Math.round(area * n * intensity)}, () => spawn(true));
+  }
+  function spawn(anywhere) {
+    const y = anywhere ? Math.random()*H : -20;
+    switch (mood) {
+      case 'neige': return { x: Math.random()*W, y, r: 1 + Math.random()*3, s: .4 + Math.random()*1.1, d: Math.random()*6 };
+      case 'pluie': case 'orage': return { x: Math.random()*W*1.2, y, l: 12 + Math.random()*18, s: 9 + Math.random()*8 };
+      case 'brouillard': return { x: Math.random()*W, y: Math.random()*H, r: 140 + Math.random()*220, s: .15 + Math.random()*.35 };
+      case 'soleil': return { x: Math.random()*W, y: Math.random()*H, r: 1 + Math.random()*2.5, s: .15 + Math.random()*.3, d: Math.random()*6 };
+    }
+  }
+  let nextFlash = 0;
+  function frame(t) {
+    ctx.clearRect(0, 0, W, H);
+    if (mood === 'soleil') {
+      const g = ctx.createRadialGradient(W*.85, -40, 10, W*.85, -40, Math.max(W, H)*.8);
+      g.addColorStop(0, `rgba(255,190,90,${.55*intensity})`); g.addColorStop(1, 'rgba(255,190,90,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    for (const p of particles) {
+      switch (mood) {
+        case 'neige':
+          p.y += p.s; p.x += Math.sin(t/1200 + p.d) * .5;
+          ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+          if (p.y > H + 5) Object.assign(p, spawn(false)); break;
+        case 'pluie': case 'orage':
+          p.y += p.s; p.x -= p.s*.18;
+          ctx.strokeStyle = mood === 'orage' ? 'rgba(190,205,255,.45)' : 'rgba(220,225,230,.35)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.l*.18, p.y - p.l); ctx.stroke();
+          if (p.y > H + 20) Object.assign(p, spawn(false)); break;
+        case 'brouillard': {
+          p.x += p.s; if (p.x - p.r > W) p.x = -p.r;
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+          g.addColorStop(0, `rgba(235,235,230,${.14*intensity + .04})`); g.addColorStop(1, 'rgba(235,235,230,0)');
+          ctx.fillStyle = g; ctx.fillRect(p.x - p.r, p.y - p.r, p.r*2, p.r*2); break; }
+        case 'soleil':
+          p.y -= p.s; p.x += Math.sin(t/1500 + p.d)*.3; if (p.y < -5) p.y = H + 5;
+          ctx.fillStyle = 'rgba(232,131,58,.35)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); break;
+      }
+    }
+    if (mood === 'orage' && t > nextFlash) {
+      nextFlash = t + 2500 + Math.random()*4500 / intensity;
+      const f = $('flash'); f.animate([{opacity: 0}, {opacity: .35*intensity}, {opacity: 0}, {opacity: .2*intensity}, {opacity: 0}], {duration: 600});
+    }
+    requestAnimationFrame(frame);
+  }
+  addEventListener('resize', resize);
+  applyMood('neige'); resize();
+  if (!reduce) requestAnimationFrame(frame); else frame(0);
+
+  // Reveal on scroll
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), {threshold: .15});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
