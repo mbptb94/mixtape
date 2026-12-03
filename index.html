@@ -100,7 +100,10 @@
   .feats .ic svg { width: 22px; height: 22px; }
   .feats b { display: block; font-size: 17px; }
   .feats span { font-size: 15px; color: #6b6b63; }
-  .phone { width: 100%; max-width: 330px; border-radius: 44px; border: 10px solid #111; box-shadow: 0 40px 80px rgba(0,0,0,.35); display: block; background: #111; }
+  .phone { position: relative; width: 100%; max-width: 330px; border-radius: 44px; border: 10px solid #111; box-shadow: 0 40px 80px rgba(0,0,0,.35); background: #111; overflow: hidden; }
+  .phone img { display: block; width: 100%; height: auto; }
+  /* Dynamic Island, sized from the 6.9" screen: 126 x 37 pt on 440 pt, 11 pt from the top */
+  .phone::after { content: ""; position: absolute; left: 50%; top: 1.15%; width: 28.6%; aspect-ratio: 126 / 37; transform: translateX(-50%); border-radius: 999px; background: #000; }
   .phones { display: flex; justify-content: center; gap: 22px; }
   .phones .phone:nth-child(2) { margin-top: 70px; }
   .note { margin-top: 26px; font-size: 14px; color: #6b6b63; }
@@ -227,8 +230,8 @@
       <p class="note">Nécessite un abonnement Apple Music actif. Spotify Premium est aussi pris en charge.</p>
     </div>
     <div class="media phones reveal">
-      <img class="phone" src="img/05-bibliotheque.jpg" alt="La bibliothèque Apple Music dans Mixtape" loading="lazy">
-      <img class="phone" src="img/01-noel-neige.jpg" alt="Le lecteur cassette sous la neige" loading="lazy">
+      <div class="phone"><img src="img/05-bibliotheque.jpg" alt="La bibliothèque Apple Music dans Mixtape" loading="lazy"></div>
+      <div class="phone"><img src="img/01-noel-neige.jpg" alt="Le lecteur cassette sous la neige" loading="lazy"></div>
     </div>
   </div>
 </section>
@@ -236,7 +239,7 @@
 <section class="band night" id="meteo">
   <div class="wrap split">
     <div class="media phones reveal">
-      <img class="phone" src="img/03-meteo.jpg" alt="Le choix des ambiances météo" loading="lazy">
+      <div class="phone"><img src="img/03-meteo.jpg" alt="Le choix des ambiances météo" loading="lazy"></div>
     </div>
     <div class="reveal">
       <p class="kicker mono">La météo de votre écoute</p>
@@ -276,8 +279,8 @@
       </div>
     </div>
     <div class="media phones reveal">
-      <img class="phone" src="img/02-miami-neon.jpg" alt="Le thème Miami Néon" loading="lazy">
-      <img class="phone" src="img/04-themes.jpg" alt="La galerie des thèmes" loading="lazy">
+      <div class="phone"><img src="img/02-miami-neon.jpg" alt="Le thème Miami Néon" loading="lazy"></div>
+      <div class="phone"><img src="img/04-themes.jpg" alt="La galerie des thèmes" loading="lazy"></div>
     </div>
   </div>
 </section>
