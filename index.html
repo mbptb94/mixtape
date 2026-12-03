@@ -120,20 +120,38 @@
   .theme i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--a); background: var(--b); }
 
   .duo-intro { max-width: 640px; margin: 0 auto; text-align: center; }
-  .duo-stage { display: flex; justify-content: center; align-items: flex-end; gap: 36px; margin-top: 50px; }
-  .duo-stage figure { margin: 0; text-align: center; }
-  .duo-stage figcaption { margin-top: 14px; font-size: 11px; color: var(--muted); }
-  .dev { display: block; background: #111; border: 10px solid #0b0b0b; box-shadow: 0 40px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); }
-  .duo-closed .dev { width: 220px; border-radius: 36px; }
-  .duo-open .dev { width: min(640px, 100%); border-radius: 30px; transition: opacity .35s; }
-  .duo-open { flex: 0 1 640px; }
-  .duo-open .dev.fade { opacity: 0; }
-  .duo-switch { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 30px; }
+  /* Animated iPhone Duo: the right half folds over the left one and shows the outer screen on its back.
+     Inner screen 951 x 669 pt, outer screen about half of it, so both states keep the real proportions. */
+  .duo-stage { margin: 50px auto 0; width: min(720px, 100%); }
+  .duo-mover { transition: transform 1.1s cubic-bezier(.6,.05,.25,1); }
+  .duo-stage.closed .duo-mover { transform: translateX(25%); }
+  .duo-device { position: relative; width: 100%; aspect-ratio: 951 / 669; perspective: 2600px; transform-style: preserve-3d; cursor: pointer; }
+  .duo-device .face { position: absolute; top: 0; height: 100%; width: 50%; background: #0b0b0b; padding: 9px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .duo-device .scr { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; }
+  .duo-device .scr img { position: absolute; top: 0; height: 100%; width: 200%; max-width: none; transition: opacity .35s; }
+  .duo-left { left: 0; padding-right: 0 !important; border-radius: 30px 0 0 30px; box-shadow: 0 40px 80px rgba(0,0,0,.45); }
+  .duo-left .scr { border-radius: 22px 0 0 22px; }
+  .duo-left .scr img { left: 0; }
+  .duo-flap { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; transform: translateZ(2px) rotateY(0deg); transition: transform 1.1s cubic-bezier(.6,.05,.25,1); }
+  .duo-stage.closed .duo-flap { transform: translateZ(2px) rotateY(-180deg); }
+  .duo-flap .face { left: 0; width: 100%; }
+  .duo-front { padding-left: 0 !important; border-radius: 0 30px 30px 0; box-shadow: 0 40px 80px rgba(0,0,0,.45); }
+  .duo-front .scr { border-radius: 0 22px 22px 0; }
+  .duo-front .scr img { left: -100%; }
+  .duo-front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.35), transparent 18%); pointer-events: none; }
+  .duo-back { transform: rotateY(180deg); border-radius: 30px; box-shadow: 0 40px 80px rgba(0,0,0,.45); }
+  .duo-back .scr { border-radius: 22px; }
+  .duo-back .scr img { width: 100%; left: 0; object-fit: cover; }
+  .duo-device img.fade { opacity: 0; }
+  .duo-bar { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 30px; }
+  .duo-bar .fold { background: var(--accent); border-color: var(--accent); color: #1b1b1b; }
+  .duo-state { text-align: center; margin-top: 16px; font-size: 11px; color: var(--muted); }
+  .duo-switch { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
   @media (max-width: 880px) {
-    .duo-stage { flex-direction: column-reverse; align-items: center; gap: 26px; }
-    .duo-closed .dev { width: 170px; border-width: 6px; border-radius: 26px; }
-    .duo-open .dev { border-width: 6px; border-radius: 18px; }
-    .duo-open { flex: none; width: 100%; }
+    .duo-device .face { padding: 5px; }
+    .duo-left { border-radius: 18px 0 0 18px; } .duo-left .scr { border-radius: 13px 0 0 13px; }
+    .duo-front { border-radius: 0 18px 18px 0; } .duo-front .scr { border-radius: 0 13px 13px 0; }
+    .duo-back { border-radius: 18px; } .duo-back .scr { border-radius: 13px; }
   }
   footer { padding: 60px 0 70px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
   footer .row { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
@@ -292,13 +310,24 @@
       <h2>Dépliez, la cassette prend tout l’écran.</h2>
       <p class="muted">Sur l’iPhone Duo, Mixtape s’adapte à chaque position. Plié, le lecteur tient dans la main. Déplié, la cassette s’étale en grand et les commandes se rangent en bas, comme sur une vraie platine.</p>
     </div>
-    <div class="duo-stage reveal">
-      <figure class="duo-closed"><img class="dev" src="img/duo-closed-noel.jpg" alt="Mixtape sur l’iPhone Duo plié, thème Noël enchanté sous la neige" loading="lazy"><figcaption class="mono">Plié</figcaption></figure>
-      <figure class="duo-open"><img class="dev" id="duoOpen" src="img/duo-open-noel.jpg" alt="Mixtape sur l’iPhone Duo déplié, cassette en plein écran" loading="lazy"><figcaption class="mono">Déplié</figcaption></figure>
+    <div class="duo-stage reveal" id="duoStage">
+      <div class="duo-mover">
+        <div class="duo-device" id="duoDevice" role="img" aria-label="Mixtape sur l’iPhone Duo, qui se plie et se déplie">
+          <div class="face duo-left"><div class="scr"><img class="open" src="img/duo-open-noel.jpg" alt=""></div></div>
+          <div class="duo-flap">
+            <div class="face duo-front"><div class="scr"><img class="open" src="img/duo-open-noel.jpg" alt=""></div></div>
+            <div class="face duo-back"><div class="scr"><img class="closed" src="img/duo-closed-noel.jpg" alt=""></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="duo-state mono" id="duoState" aria-live="polite">Déplié</p>
     </div>
-    <div class="duo-switch reveal">
-      <button class="chip" data-src="img/duo-open-noel.jpg" aria-pressed="true">❄︎ Noël sous la neige</button>
-      <button class="chip" data-src="img/duo-open-miami.jpg" aria-pressed="false">ϟ Miami Néon sous l’orage</button>
+    <div class="duo-bar">
+      <button class="chip fold" id="duoFold">Plier</button>
+    </div>
+    <div class="duo-switch">
+      <button class="chip" data-theme="noel" aria-pressed="true">❄︎ Noël sous la neige</button>
+      <button class="chip" data-theme="miami" aria-pressed="false">ϟ Miami Néon sous l’orage</button>
     </div>
   </div>
 </section>
@@ -412,13 +441,27 @@
   applyMood('neige'); resize();
   if (!reduce) requestAnimationFrame(frame); else frame(0);
 
-  // iPhone Duo theme switch
+  // iPhone Duo: folds and unfolds on its own while visible, until the visitor takes over.
+  const stage = $('duoStage'), foldBtn = $('duoFold');
+  let duoAuto = !reduce, duoVisible = false;
+  function setFolded(closed) {
+    stage.classList.toggle('closed', closed);
+    foldBtn.textContent = closed ? 'Déplier' : 'Plier';
+    $('duoState').textContent = closed ? 'Plié' : 'Déplié';
+  }
+  const takeOver = () => { duoAuto = false; setFolded(!stage.classList.contains('closed')); };
+  foldBtn.onclick = takeOver; $('duoDevice').onclick = takeOver;
+  new IntersectionObserver(es => duoVisible = es[0].isIntersecting, {threshold: .4}).observe(stage);
+  setInterval(() => { if (duoAuto && duoVisible && !document.hidden) setFolded(!stage.classList.contains('closed')); }, 3200);
   document.querySelector('.duo-switch').onclick = e => {
-    const c = e.target.closest('.chip'); if (!c) return;
-    const img = $('duoOpen'); if (img.getAttribute('src') === c.dataset.src) return;
+    const c = e.target.closest('.chip'); if (!c || c.getAttribute('aria-pressed') === 'true') return;
     document.querySelectorAll('.duo-switch .chip').forEach(b => b.setAttribute('aria-pressed', b === c));
-    img.classList.add('fade');
-    setTimeout(() => { img.src = c.dataset.src; img.onload = () => img.classList.remove('fade'); }, 300);
+    const t = c.dataset.theme, imgs = stage.querySelectorAll('img');
+    imgs.forEach(img => img.classList.add('fade'));
+    setTimeout(() => imgs.forEach(img => {
+      img.onload = () => img.classList.remove('fade');
+      img.src = `img/duo-${img.classList.contains('closed') ? 'closed' : 'open'}-${t}.jpg`;
+    }), 300);
   };
 
   // Reveal on scroll
