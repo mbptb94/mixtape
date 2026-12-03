@@ -104,7 +104,8 @@
   .phone img { display: block; width: 100%; height: auto; }
   /* Dynamic Island, sized from the 6.9" screen: 126 x 37 pt on 440 pt, 11 pt from the top */
   .phone::after { content: ""; position: absolute; left: 50%; top: 1.15%; width: 28.6%; aspect-ratio: 126 / 37; transform: translateX(-50%); border-radius: 999px; background: #000; }
-  .phones { display: flex; justify-content: center; gap: 22px; }
+  .phones { display: flex; justify-content: center; align-items: flex-start; gap: 22px; }
+  .phone img { aspect-ratio: 1320 / 2868; }
   .phones .phone:nth-child(2) { margin-top: 70px; }
   .note { margin-top: 26px; font-size: 14px; color: #6b6b63; }
 
@@ -125,21 +126,21 @@
   #duo { overflow: hidden; }
   .duo-stage { margin: 50px auto 0; width: min(720px, 100%); }
   .duo-mover { transition: transform 1.1s cubic-bezier(.6,.05,.25,1); }
-  .duo-stage.closed .duo-mover { transform: translateX(25%); }
+  .duo-stage.closed .duo-mover { transform: translateX(-25%); }
   .duo-device { position: relative; width: 100%; aspect-ratio: 951 / 669; perspective: 2600px; transform-style: preserve-3d; cursor: pointer; }
   .duo-device .face { position: absolute; top: 0; height: 100%; width: 50%; background: #0b0b0b; padding: 9px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .duo-device .scr { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; }
   .duo-device .scr img { position: absolute; top: 0; height: 100%; width: 200%; max-width: none; transition: opacity .35s; }
-  .duo-left { left: 0; padding-right: 0 !important; border-radius: 30px 0 0 30px; box-shadow: 0 40px 80px rgba(0,0,0,.45); }
-  .duo-left .scr { border-radius: 22px 0 0 22px; }
-  .duo-left .scr img { left: 0; }
-  .duo-flap { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; transform: translateZ(2px) rotateY(0deg); transition: transform 1.1s cubic-bezier(.6,.05,.25,1); }
-  .duo-stage.closed .duo-flap { transform: translateZ(2px) rotateY(-180deg); }
+  .duo-right { left: 50%; padding-left: 0 !important; border-radius: 0 30px 30px 0; box-shadow: 0 40px 80px rgba(0,0,0,.45); }
+  .duo-right .scr { border-radius: 0 22px 22px 0; }
+  .duo-right .scr img { left: -100%; }
+  .duo-flap { position: absolute; left: 0; top: 0; width: 50%; height: 100%; transform-origin: right center; transform-style: preserve-3d; transform: translateZ(2px) rotateY(0deg); transition: transform 1.1s cubic-bezier(.6,.05,.25,1); }
+  .duo-stage.closed .duo-flap { transform: translateZ(2px) rotateY(180deg); }
   .duo-flap .face { left: 0; width: 100%; }
-  .duo-front { padding-left: 0 !important; border-radius: 0 30px 30px 0; box-shadow: 0 40px 80px rgba(0,0,0,.45); }
-  .duo-front .scr { border-radius: 0 22px 22px 0; }
-  .duo-front .scr img { left: -100%; }
-  .duo-front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.35), transparent 18%); pointer-events: none; }
+  .duo-front { padding-right: 0 !important; border-radius: 30px 0 0 30px; box-shadow: 0 40px 80px rgba(0,0,0,.45); }
+  .duo-front .scr { border-radius: 22px 0 0 22px; }
+  .duo-front .scr img { left: 0; }
+  .duo-front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(0,0,0,.35), transparent 18%); pointer-events: none; }
   .duo-back { transform: rotateY(180deg); border-radius: 30px; box-shadow: 0 40px 80px rgba(0,0,0,.45); }
   .duo-back .scr { border-radius: 22px; }
   .duo-back .scr img { width: 100%; left: 0; object-fit: cover; }
@@ -150,8 +151,8 @@
   .duo-switch { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
   @media (max-width: 880px) {
     .duo-device .face { padding: 5px; }
-    .duo-left { border-radius: 18px 0 0 18px; } .duo-left .scr { border-radius: 13px 0 0 13px; }
-    .duo-front { border-radius: 0 18px 18px 0; } .duo-front .scr { border-radius: 0 13px 13px 0; }
+    .duo-right { border-radius: 0 18px 18px 0; } .duo-right .scr { border-radius: 0 13px 13px 0; }
+    .duo-front { border-radius: 18px 0 0 18px; } .duo-front .scr { border-radius: 13px 0 0 13px; }
     .duo-back { border-radius: 18px; } .duo-back .scr { border-radius: 13px; }
   }
   footer { padding: 60px 0 70px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
@@ -314,11 +315,11 @@
     <div class="duo-stage reveal" id="duoStage">
       <div class="duo-mover">
         <div class="duo-device" id="duoDevice" role="img" aria-label="Mixtape sur l’iPhone Duo, qui se plie et se déplie">
-          <div class="face duo-left"><div class="scr"><img class="open" src="img/duo-open-noel.jpg" alt=""></div></div>
           <div class="duo-flap">
             <div class="face duo-front"><div class="scr"><img class="open" src="img/duo-open-noel.jpg" alt=""></div></div>
             <div class="face duo-back"><div class="scr"><img class="closed" src="img/duo-closed-noel.jpg" alt=""></div></div>
           </div>
+          <div class="face duo-right"><div class="scr"><img class="open" src="img/duo-open-noel.jpg" alt=""></div></div>
         </div>
       </div>
       <p class="duo-state mono" id="duoState" aria-live="polite">Déplié</p>
