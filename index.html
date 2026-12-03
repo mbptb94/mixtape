@@ -116,6 +116,22 @@
   .theme { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px 8px 8px; border-radius: 999px; background: #fff; border: 1px solid #e3dccb; font-size: 14px; font-weight: 600; }
   .theme i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--a); background: var(--b); }
 
+  .duo-intro { max-width: 640px; margin: 0 auto; text-align: center; }
+  .duo-stage { display: flex; justify-content: center; align-items: flex-end; gap: 36px; margin-top: 50px; }
+  .duo-stage figure { margin: 0; text-align: center; }
+  .duo-stage figcaption { margin-top: 14px; font-size: 11px; color: var(--muted); }
+  .dev { display: block; background: #111; border: 10px solid #0b0b0b; box-shadow: 0 40px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); }
+  .duo-closed .dev { width: 220px; border-radius: 36px; }
+  .duo-open .dev { width: min(640px, 100%); border-radius: 30px; transition: opacity .35s; }
+  .duo-open { flex: 0 1 640px; }
+  .duo-open .dev.fade { opacity: 0; }
+  .duo-switch { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 30px; }
+  @media (max-width: 880px) {
+    .duo-stage { flex-direction: column-reverse; align-items: center; gap: 26px; }
+    .duo-closed .dev { width: 170px; border-width: 6px; border-radius: 26px; }
+    .duo-open .dev { border-width: 6px; border-radius: 18px; }
+    .duo-open { flex: none; width: 100%; }
+  }
   footer { padding: 60px 0 70px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
   footer .row { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
   footer nav { display: flex; gap: 18px; }
@@ -149,7 +165,7 @@
   <div class="wrap">
     <header class="top">
       <a class="brand" href="#haut"><img src="img/icon.png" alt=""><b>mixtape</b></a>
-      <nav><a href="#apple-music">Apple Music</a><a href="#meteo">Météo</a><a href="#themes">Thèmes</a><a href="https://mbptb94.github.io/mixtape-legal/#assistance">Assistance</a></nav>
+      <nav><a href="#apple-music">Apple Music</a><a href="#meteo">Météo</a><a href="#themes">Thèmes</a><a href="#duo">iPhone Duo</a><a href="https://mbptb94.github.io/mixtape-legal/#assistance">Assistance</a></nav>
     </header>
 
     <div class="hero-grid">
@@ -266,6 +282,24 @@
   </div>
 </section>
 
+<section class="band night" id="duo">
+  <div class="wrap">
+    <div class="duo-intro reveal">
+      <p class="kicker mono">iPhone Duo</p>
+      <h2>Dépliez, la cassette prend tout l’écran.</h2>
+      <p class="muted">Sur l’iPhone Duo, Mixtape s’adapte à chaque position. Plié, le lecteur tient dans la main. Déplié, la cassette s’étale en grand et les commandes se rangent en bas, comme sur une vraie platine.</p>
+    </div>
+    <div class="duo-stage reveal">
+      <figure class="duo-closed"><img class="dev" src="img/duo-closed-noel.jpg" alt="Mixtape sur l’iPhone Duo plié, thème Noël enchanté sous la neige" loading="lazy"><figcaption class="mono">Plié</figcaption></figure>
+      <figure class="duo-open"><img class="dev" id="duoOpen" src="img/duo-open-noel.jpg" alt="Mixtape sur l’iPhone Duo déplié, cassette en plein écran" loading="lazy"><figcaption class="mono">Déplié</figcaption></figure>
+    </div>
+    <div class="duo-switch reveal">
+      <button class="chip" data-src="img/duo-open-noel.jpg" aria-pressed="true">❄︎ Noël sous la neige</button>
+      <button class="chip" data-src="img/duo-open-miami.jpg" aria-pressed="false">ϟ Miami Néon sous l’orage</button>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <div class="row">
@@ -374,6 +408,15 @@
   addEventListener('resize', resize);
   applyMood('neige'); resize();
   if (!reduce) requestAnimationFrame(frame); else frame(0);
+
+  // iPhone Duo theme switch
+  document.querySelector('.duo-switch').onclick = e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    const img = $('duoOpen'); if (img.getAttribute('src') === c.dataset.src) return;
+    document.querySelectorAll('.duo-switch .chip').forEach(b => b.setAttribute('aria-pressed', b === c));
+    img.classList.add('fade');
+    setTimeout(() => { img.src = c.dataset.src; img.onload = () => img.classList.remove('fade'); }, 300);
+  };
 
   // Reveal on scroll
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), {threshold: .15});
