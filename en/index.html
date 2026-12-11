@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape — Your Apple Music on cassette</title>
+<meta name="description" content="Mixtape turns your Apple Music into a cassette: spinning reels, retro themes and weather that follows your mood.">
+<meta property="og:title" content="Mixtape — Your Apple Music on cassette">
+<meta property="og:description" content="Spinning reels, retro themes and weather that follows your mood.">
+<meta property="og:image" content="https://mbptb94.github.io/mixtape/img/01-noel-neige.jpg">
+<link rel="icon" href="../img/icon.png">
+<link rel="alternate" hreflang="fr" href="https://mbptb94.github.io/mixtape/">
+<link rel="alternate" hreflang="en" href="https://mbptb94.github.io/mixtape/en/">
+<link rel="alternate" hreflang="x-default" href="https://mbptb94.github.io/mixtape/en/">
+<script>
+  // French browsers land on the French page, unless the visitor chose English.
+  try { if (!localStorage.getItem('mixtape.lang') && /^fr\b/i.test(navigator.language || '')) location.replace('../' + location.hash); } catch (e) {}
+</script>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="mood-neige">
+
+<section class="hero" id="haut">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="#haut"><img src="../img/icon.png" alt=""><b>mixtape</b></a>
+      <nav><a href="#apple-music">Apple Music</a><a href="#meteo">Weather</a><a href="#themes">Themes</a><a href="#duo">iPhone Duo</a><a href="https://mbptb94.github.io/mixtape-legal/#assistance">Support</a><a class="lang" href="../" data-lang="fr" hreflang="fr" lang="fr">FR</a></nav>
+    </header>
+
+    <div class="hero-grid">
+      <div>
+        <p class="kicker mono">Music feels better on tape</p>
+        <h1>Your Apple Music, on a cassette that follows <em>your mood</em>.</h1>
+        <p class="lede">Mixtape plays your songs in a real retro deck: reels that turn, a level meter that dances, a label written for every track. And outside, the snow is falling… or rain, a storm, the sun. You choose.</p>
+        <div class="cta">
+          <span class="btn primary" id="store"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v6h-2V7Zm0 8h2v2h-2v-2Z"/></svg><span>Coming soon to the App Store<small>Free · iPhone and iPad</small></span></span>
+          <a class="btn ghost" href="#apple-music">Discover ↓</a>
+        </div>
+      </div>
+
+      <div class="deck" id="deck">
+        <div class="deck-head mono"><span class="src">Apple Music</span><span>Side A · Stereo</span></div>
+        <div class="tape" id="tape">
+          <i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
+          <span class="side">A</span><span class="tag mono" id="tag">Snow / 90</span>
+          <div class="label"><div class="t" id="song">Winter Tape</div><div class="a" id="artist">Lune Rousse</div></div>
+          <div class="window">
+            <div class="reel left"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#f5ebd9" d="M20 2l3.4 6.3 6.9-2-1 7.1 6.7 2.6-5 5.1 4.2 5.8-7.1.9.1 7.2-6.6-3.2L17 38.5l-2.6-6.7-7 1.6 1.2-7.1L2.8 23l4.9-5.2L4.4 11.7l7.1-.8.5-7.2 6.4 3.4z"/><circle cx="20" cy="20" r="6" fill="#6b5440"/><circle cx="20" cy="20" r="3.4" fill="#e3b04b"/></svg></div>
+            <div class="mid"></div>
+            <div class="reel right"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#f5ebd9" d="M20 2l3.4 6.3 6.9-2-1 7.1 6.7 2.6-5 5.1 4.2 5.8-7.1.9.1 7.2-6.6-3.2L17 38.5l-2.6-6.7-7 1.6 1.2-7.1L2.8 23l4.9-5.2L4.4 11.7l7.1-.8.5-7.2 6.4 3.4z"/><circle cx="20" cy="20" r="6" fill="#6b5440"/><circle cx="20" cy="20" r="3.4" fill="#e3b04b"/></svg></div>
+          </div>
+          <div class="stripe"><i></i><i></i><i></i></div>
+        </div>
+        <div class="controls">
+          <div class="meter" id="meter" aria-hidden="true"></div>
+          <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIcon" d="M7 4.5v15l13-7.5z"/></svg></button>
+        </div>
+        <div class="moods">
+          <p class="mono">Try a mood</p>
+          <div class="chips" id="chips">
+            <button class="chip" data-mood="neige" aria-pressed="true">❄︎ Snow</button>
+            <button class="chip" data-mood="pluie" aria-pressed="false">☂︎ Rain</button>
+            <button class="chip" data-mood="orage" aria-pressed="false">ϟ Storm</button>
+            <button class="chip" data-mood="brouillard" aria-pressed="false">≋ Fog</button>
+            <button class="chip" data-mood="soleil" aria-pressed="false">☀︎ Sun</button>
+          </div>
+          <label class="intensity"><span class="mono">Intensity</span><input id="intensity" type="range" min="10" max="100" value="70"><span id="pct" class="mono">70 %</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="apple-music">
+  <div class="wrap split">
+    <div class="reveal">
+      <p class="kicker mono">Made for Apple Music</p>
+      <h2>Your whole library, rewound.</h2>
+      <p class="muted">Connect Apple Music in one tap: Mixtape reads your playlists, your albums and the whole catalog, then plays them on tape. No account to create, no Mixtape subscription.</p>
+      <ul class="feats">
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><div><b>One search</b><span>Your library first, then the whole Apple Music catalog.</span></div></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><div><b>In sync with the Music app… or not</b><span>Share playback and the queue with Music, or keep Mixtape’s own player. One setting does it.</span></div></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 17a9 9 0 1 1 14 0"/><path d="M8.5 14.5a5 5 0 1 1 7 0"/><path d="M12 15l-4 6h8z" fill="currentColor"/></svg></span><div><b>AirPlay in the player</b><span>Send the tape to your speakers without leaving Mixtape.</span></div></li>
+        <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></svg></span><div><b>Widgets that play</b><span>Play, previous and next from the Home Screen. The tape turns while the music plays.</span></div></li>
+      </ul>
+      <p class="note">Requires an active Apple Music subscription. Spotify Premium is supported too.</p>
+    </div>
+    <div class="media phones reveal">
+      <div class="phone"><img src="../img/05-bibliotheque.jpg" alt="The Apple Music library in Mixtape" loading="lazy"></div>
+      <div class="phone"><img src="../img/01-noel-neige.jpg" alt="The cassette player in the snow" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band night" id="meteo">
+  <div class="wrap split">
+    <div class="media phones reveal">
+      <div class="phone"><img src="../img/03-meteo.jpg" alt="Choosing a weather mood" loading="lazy"></div>
+    </div>
+    <div class="reveal">
+      <p class="kicker mono">Weather for your listening</p>
+      <h2>The weather on your cassette.</h2>
+      <p class="muted">A song never sounds the same in the rain or in the sun. Pick the weather falling on the player, set its intensity and let the music do the rest.</p>
+      <div class="weather-grid">
+        <div class="wcard"><div class="e">❄︎</div><b>Snow</b><span>Slow flakes, winter evenings.</span></div>
+        <div class="wcard"><div class="e">☂︎</div><b>Rain</b><span>Drops on the window, gentle melancholy.</span></div>
+        <div class="wcard"><div class="e">ϟ</div><b>Storm</b><span>Lightning and rumbling bass.</span></div>
+        <div class="wcard"><div class="e">≋</div><b>Fog</b><span>Early-morning mist and ambient.</span></div>
+        <div class="wcard"><div class="e">☁︎</div><b>Clouds</b><span>A calm sky to focus.</span></div>
+        <div class="wcard"><div class="e">☀︎</div><b>Sun</b><span>Warm light, summer hits.</span></div>
+        <div class="wcard wide"><div class="e">➤</div><div><b>Weather where I am</b><span>Mixtape follows the real weather around you. Your location is rounded to about 1 km and never stored.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="themes">
+  <div class="wrap split">
+    <div class="reveal">
+      <p class="kicker mono">17 themes</p>
+      <h2>A cassette for every mood.</h2>
+      <p class="muted">The player, the widgets and even the icon change together. Pair a theme with a mood: Enchanted Christmas in the snow, Miami Neon in a storm, Lo-fi Café in the rain…</p>
+      <div class="themes">
+        <span class="theme"><i style="--a:#e3b04b;--b:#f3eddf"></i>Vintage Cream</span>
+        <span class="theme"><i style="--a:#e8833a;--b:#3a2418"></i>70s Orange</span>
+        <span class="theme"><i style="--a:#dcc477;--b:#171a1b"></i>Studio Black</span>
+        <span class="theme"><i style="--a:#ff4fd8;--b:#140a2a"></i>Neon 1986</span>
+        <span class="theme"><i style="--a:#ff9f45;--b:#1f0e33"></i>Miami Neon</span>
+        <span class="theme"><i style="--a:#7a4e2d;--b:#eadbc8"></i>Lo-fi Café</span>
+        <span class="theme"><i style="--a:#306230;--b:#c4cfa1"></i>8-bit Pixel</span>
+        <span class="theme"><i style="--a:#7cf5c3;--b:#0a1c24"></i>Northern Lights</span>
+        <span class="theme"><i style="--a:#c9a6ff;--b:#1d1530"></i>Enchanted Grimoire</span>
+        <span class="theme"><i style="--a:#f2c46d;--b:#12261f"></i>Enchanted Christmas</span>
+        <span class="theme"><i style="--a:#b8462d;--b:#f3eddf"></i>and 7 more</span>
+      </div>
+    </div>
+    <div class="media phones reveal">
+      <div class="phone"><img src="../img/02-miami-neon.jpg" alt="The Miami Neon theme" loading="lazy"></div>
+      <div class="phone"><img src="../img/04-themes.jpg" alt="The theme gallery" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band night" id="duo">
+  <div class="wrap">
+    <div class="duo-intro reveal">
+      <p class="kicker mono">iPhone Duo</p>
+      <h2>Unfold it, and the cassette fills the screen.</h2>
+      <p class="muted">On iPhone Duo, Mixtape adapts to every position. Folded, the player fits in your hand. Unfolded, the cassette spreads out and the controls line up at the bottom, like a real tape deck.</p>
+    </div>
+    <div class="duo-stage reveal" id="duoStage">
+      <div class="duo-mover">
+        <div class="duo-device" id="duoDevice" role="img" aria-label="Mixtape on iPhone Duo, folding and unfolding">
+          <div class="duo-flap">
+            <div class="face duo-front"><div class="scr"><img class="open" src="../img/duo-open-noel.jpg" alt=""></div></div>
+            <div class="face duo-back"><div class="scr"><img class="closed" src="../img/duo-closed-noel.jpg" alt=""></div></div>
+          </div>
+          <div class="face duo-right"><div class="scr"><img class="open" src="../img/duo-open-noel.jpg" alt=""></div></div>
+        </div>
+      </div>
+      <p class="duo-state mono" id="duoState" aria-live="polite">Unfolded</p>
+    </div>
+    <div class="duo-bar">
+      <button class="chip fold" id="duoFold">Fold</button>
+    </div>
+    <div class="duo-switch">
+      <button class="chip" data-theme="noel" aria-pressed="true">❄︎ Christmas in the snow</button>
+      <button class="chip" data-theme="miami" aria-pressed="false">ϟ Miami Neon in a storm</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div><b class="serif" style="font-size:22px;color:var(--ink)">mixtape</b><br>Every feature included. An optional tip if you like the app.</div>
+      <nav><a href="https://mbptb94.github.io/mixtape-legal/#en">Privacy</a><a href="https://mbptb94.github.io/mixtape-legal/#assistance">Support</a><a href="mailto:tourtellier.yoann@gmail.com">Contact</a></nav>
+    </div>
+    <p style="margin-top:28px">© 2026 Yoann Tourtellier. Apple Music is a trademark of Apple Inc. Mixtape is not affiliated with Apple or Spotify.</p>
+  </div>
+</footer>
+
+<script src="../site.js"></script>
+</body>
+</html>
