@@ -49,18 +49,22 @@ h1 em { font-style: normal; color: var(--accent); transition: color .8s; }
 .label { margin-top: 9%; background: #171a1b; border-radius: 10px; text-align: center; padding: 3.5% 4%; color: #f5ebd9; }
 .label .t { font: 700 clamp(16px, 2.4vw, 24px)/1.2 ui-monospace, Menlo, monospace; }
 .label .a { font-size: 14px; color: #cfc6b4; }
-.window { margin-top: 5%; height: 30%; background: #1f2224; border-radius: 999px; display: flex; align-items: center; justify-content: space-between; padding: 0 3%; }
-.reel { height: 88%; aspect-ratio: 1; border-radius: 50%; background: #6b5440; display: grid; place-items: center; }
-.reel svg { width: 72%; height: 72%; animation: spin 2.4s linear infinite; animation-play-state: paused; }
+.window { position: relative; margin-top: 5%; height: 30%; background: #1f2224; border-radius: 999px; display: flex; align-items: center; justify-content: space-between; padding: 0 3%; }
+/* The tape wound on both reels and running between them, drawn by site.js from the song's progress. */
+.window .pack { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.reel { position: relative; z-index: 1; height: 88%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
+.reel svg { width: 62%; height: 62%; animation: spin 2.4s linear infinite; animation-play-state: paused; }
 .playing .reel svg { animation-play-state: running; }
 .reel.right svg { animation-duration: 1.8s; }
-.window .mid { width: 22%; height: 40%; border-radius: 6px; background: rgba(255,255,255,.07); }
+.window .mid { position: relative; z-index: 1; width: 22%; height: 40%; border-radius: 6px; background: rgba(255,255,255,.07); }
 .stripe { display: flex; gap: 2%; margin-top: 4%; } .stripe i { flex: 1; height: 8px; border-radius: 2px; background: var(--accent); opacity: .85; transition: background .8s; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .controls { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; }
-.meter { display: flex; align-items: flex-end; gap: 3px; height: 34px; flex: 1; }
-.meter i { width: 4px; background: var(--muted); border-radius: 1px; height: 20%; transition: height .12s; }
+.progress { flex: 1; }
+.progress .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+.progress .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: background .8s; }
+.progress .times { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--muted); }
 .play { width: 64px; height: 52px; border-radius: 16px; border: 0; background: var(--accent); color: #1b1b1b; display: grid; place-items: center; cursor: pointer; transition: background .8s, transform .1s; }
 .play:active { transform: scale(.95); }
 .play svg { width: 22px; height: 22px; }

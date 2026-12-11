@@ -48,11 +48,47 @@
   lookup.src = 'https://itunes.apple.com/lookup?id=6839250062&callback=mixtapeStore';
   document.head.appendChild(lookup);
 
-  // Level meter
-  const meter = $('meter');
-  for (let i = 0; i < 28; i++) meter.appendChild(document.createElement('i'));
-  const bars = [...meter.children];
-  setInterval(() => bars.forEach((b, i) => b.style.height = playing ? (12 + Math.abs(Math.sin(Date.now()/300 + i*.7)) * 60 + Math.random()*28) + '%' : '18%'), 120);
+  // Tape: the left reel empties into the right one as the song plays, as in the app.
+  const songLength = 212; let position = 67, lastTick = performance.now();
+  const packSvg = $('pack'), windowEl = $('window');
+  const ns = 'http://www.w3.org/2000/svg';
+  function el(name, attrs) { const e = document.createElementNS(ns, name); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function drawTape() {
+    const box = windowEl.getBoundingClientRect();
+    const reels = windowEl.querySelectorAll('.reel');
+    if (!box.width || reels.length < 2) return;
+    const centre = r => { const b = r.getBoundingClientRect(); return { x: b.left - box.left + b.width / 2, y: b.top - box.top + b.height / 2, size: b.width }; };
+    const L = centre(reels[0]), R = centre(reels[1]);
+    const hub = L.size * 0.34, full = box.height * 0.47, p = position / songLength;
+    const radius = share => Math.sqrt(hub * hub + (full * full - hub * hub) * Math.min(1, Math.max(0, share)));
+    const rl = radius(1 - p), rr = radius(p);
+    packSvg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    packSvg.replaceChildren();
+    // Strands over and under the packs: the common tangents of both circles.
+    const nx = (rl - rr) / Math.max(1, R.x - L.x), ny = Math.sqrt(1 - nx * nx);
+    for (const s of [1, -1]) {
+      const line = { x1: L.x + rl * nx, y1: L.y + rl * ny * s, x2: R.x + rr * nx, y2: R.y + rr * ny * s };
+      packSvg.appendChild(el('line', { ...line, stroke: '#3e3128', 'stroke-width': Math.max(2, hub * .2) }));
+      packSvg.appendChild(el('line', { ...line, stroke: '#8c7058', 'stroke-width': Math.max(1.2, hub * .12) }));
+    }
+    for (const [c, r] of [[L, rl], [R, rr]]) {
+      packSvg.appendChild(el('circle', { cx: c.x, cy: c.y, r, fill: '#6a5544' }));
+      // One ring per layer of wound tape.
+      const step = Math.max(1.6, hub * .14);
+      for (let k = hub + step, i = 0; k < r - step * .4; k += step, i++)
+        packSvg.appendChild(el('circle', { cx: c.x, cy: c.y, r: k, fill: 'none', stroke: i % 2 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.22)', 'stroke-width': Math.max(.6, step * .35) }));
+      packSvg.appendChild(el('circle', { cx: c.x, cy: c.y, r, fill: 'none', stroke: 'rgba(0,0,0,.35)', 'stroke-width': 1 }));
+    }
+    $('progressFill').style.width = (p * 100) + '%';
+    const s = Math.floor(position);
+    $('elapsed').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function tick(now) {
+    // Four times real speed, so a visitor sees the tape move in a few seconds.
+    if (playing && !reduce) { position += (now - lastTick) / 1000 * 4; if (position >= songLength) position = 0; }
+    lastTick = now; drawTape(); requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
 
   function setPlaying(on) {
     playing = on;
@@ -70,6 +106,7 @@
     root.setProperty('--shell', m.shell[0]); root.setProperty('--shell2', m.shell[1]);
     root.setProperty('--card', name === 'soleil' ? 'rgba(0,0,0,.04)' : 'rgba(255,255,255,.06)');
     root.setProperty('--line', name === 'soleil' ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.12)');
+    if (!reduce) position = 0; // a new song starts at the beginning of the tape
     $('tag').textContent = t.tags[name]; $('song').textContent = m.song; $('artist').textContent = m.artist;
     document.querySelectorAll('#chips .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.mood === name));
     seed();

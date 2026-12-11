@@ -33,7 +33,7 @@
       <div>
         <p class="kicker mono">La musique est plus belle sur cassette</p>
         <h1>Votre Apple Music, sur une cassette qui suit <em>votre humeur</em>.</h1>
-        <p class="lede">Mixtape fait tourner vos morceaux dans un vrai lecteur rétro : bobines qui défilent, vumètre qui danse, étiquette écrite pour chaque titre. Et dehors, la neige tombe… ou la pluie, l’orage, le soleil. C’est vous qui choisissez.</p>
+        <p class="lede">Mixtape fait tourner vos morceaux dans un vrai lecteur rétro : bobines qui tournent, bande qui passe d’une bobine à l’autre au fil du morceau, étiquette écrite pour chaque titre. Et dehors, la neige tombe… ou la pluie, l’orage, le soleil. C’est vous qui choisissez.</p>
         <div class="cta">
           <span class="btn primary" id="store"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v6h-2V7Zm0 8h2v2h-2v-2Z"/></svg><span>Bientôt sur l’App Store<small>Gratuit · iPhone et iPad</small></span></span>
           <a class="btn ghost" href="#apple-music">Découvrir ↓</a>
@@ -46,7 +46,8 @@
           <i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
           <span class="side">A</span><span class="tag mono" id="tag">Neige / 90</span>
           <div class="label"><div class="t" id="song">Cassette d’hiver</div><div class="a" id="artist">Lune Rousse</div></div>
-          <div class="window">
+          <div class="window" id="window">
+            <svg class="pack" id="pack" aria-hidden="true"></svg>
             <div class="reel left"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#f5ebd9" d="M20 2l3.4 6.3 6.9-2-1 7.1 6.7 2.6-5 5.1 4.2 5.8-7.1.9.1 7.2-6.6-3.2L17 38.5l-2.6-6.7-7 1.6 1.2-7.1L2.8 23l4.9-5.2L4.4 11.7l7.1-.8.5-7.2 6.4 3.4z"/><circle cx="20" cy="20" r="6" fill="#6b5440"/><circle cx="20" cy="20" r="3.4" fill="#e3b04b"/></svg></div>
             <div class="mid"></div>
             <div class="reel right"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#f5ebd9" d="M20 2l3.4 6.3 6.9-2-1 7.1 6.7 2.6-5 5.1 4.2 5.8-7.1.9.1 7.2-6.6-3.2L17 38.5l-2.6-6.7-7 1.6 1.2-7.1L2.8 23l4.9-5.2L4.4 11.7l7.1-.8.5-7.2 6.4 3.4z"/><circle cx="20" cy="20" r="6" fill="#6b5440"/><circle cx="20" cy="20" r="3.4" fill="#e3b04b"/></svg></div>
@@ -54,7 +55,7 @@
           <div class="stripe"><i></i><i></i><i></i></div>
         </div>
         <div class="controls">
-          <div class="meter" id="meter" aria-hidden="true"></div>
+          <div class="progress" aria-hidden="true"><div class="bar"><i id="progressFill"></i></div><div class="times mono"><span id="elapsed">0:00</span><span>3:32</span></div></div>
           <button class="play" id="play" aria-label="Lecture"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIcon" d="M7 4.5v15l13-7.5z"/></svg></button>
         </div>
         <div class="moods">
@@ -119,21 +120,21 @@
 <section class="band paper" id="themes">
   <div class="wrap split">
     <div class="reveal">
-      <p class="kicker mono">17 thèmes</p>
+      <p class="kicker mono">19 thèmes</p>
       <h2>Une cassette pour chaque humeur.</h2>
-      <p class="muted">Le lecteur, les widgets et même l’icône changent ensemble. Associez un thème à une ambiance : Noël enchanté sous la neige, Miami Néon sous l’orage, Café lo-fi sous la pluie…</p>
+      <p class="muted">Le lecteur, les widgets et même l’icône changent ensemble. Associez un thème à une ambiance : Noël enchanté sous la neige, Miami Néon sous l’orage, Crème vintage sous la pluie…</p>
       <div class="themes">
         <span class="theme"><i style="--a:#e3b04b;--b:#f3eddf"></i>Crème vintage</span>
         <span class="theme"><i style="--a:#e8833a;--b:#3a2418"></i>Orange 70s</span>
         <span class="theme"><i style="--a:#dcc477;--b:#171a1b"></i>Noir studio</span>
-        <span class="theme"><i style="--a:#ff4fd8;--b:#140a2a"></i>Néon 1986</span>
+        <span class="theme"><i style="--a:#5b3da0;--b:#ece6f6"></i>Lavande</span>
         <span class="theme"><i style="--a:#ff9f45;--b:#1f0e33"></i>Miami Néon</span>
-        <span class="theme"><i style="--a:#7a4e2d;--b:#eadbc8"></i>Café lo-fi</span>
+        <span class="theme"><i style="--a:#1a47c2;--b:#f6ce3c"></i>Jaune sport</span>
         <span class="theme"><i style="--a:#306230;--b:#c4cfa1"></i>Pixel 8-bit</span>
         <span class="theme"><i style="--a:#7cf5c3;--b:#0a1c24"></i>Aurore boréale</span>
         <span class="theme"><i style="--a:#c9a6ff;--b:#1d1530"></i>Grimoire enchanté</span>
         <span class="theme"><i style="--a:#f2c46d;--b:#12261f"></i>Noël enchanté</span>
-        <span class="theme"><i style="--a:#b8462d;--b:#f3eddf"></i>et 7 autres</span>
+        <span class="theme"><i style="--a:#b8462d;--b:#f3eddf"></i>et 9 autres</span>
       </div>
     </div>
     <div class="media phones reveal">
